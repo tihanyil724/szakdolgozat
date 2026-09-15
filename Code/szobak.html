@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kórházi Rendszer - Szobák Listája</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <div class="dashboard-wrapper">
+        
+        <aside class="sidebar">
+            <div class="logo-section">
+                <h2>Markusovszky Egyetemi Oktatókórház</h2>
+            </div>
+            <nav class="menu">
+                <a href="kezdolap.php" class="menu-item">Kezdőlap</a>
+                <a href="betegkereso.php" class="menu-item">Betegkereső</a>
+                <a href="parameterek.php" class="menu-item">Vitális Paraméterek</a>
+                <a href="szobak.php" class="menu-item active">Szobák</a>
+                
+                <?php if (isset($_SESSION['jogosultsag']) && $_SESSION['jogosultsag'] === 'Admin'): ?>
+                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó Felvétele</a>
+                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer Felvétele</a>
+                <?php endif; ?>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            
+            <header class="top-header">
+                <div class="page-title">
+                    <h1>Szobák Listája</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-details">
+                        <p class="user-name">Ápoló: <?php echo htmlspecialchars($_SESSION['user_name'] ?? ''); ?></p>
+                        <p class="timeout-timer">Inaktivitás: <span id="timer">10:00</span></p>
+                    </div>
+                    <a href="logout.php" class="logout-btn">Kijelentkezés</a>
+                </div>
+            </header>
+
+            <section class="table-section">
+                <h2>Osztályos Kórtermek Foglaltsága</h2>
+                
+                <table class="alerts-table">
+                    <thead>
+                        <tr>
+                            <th>Szobaszám</th>
+                            <th>Emelet</th>
+                            <th>Típus</th>
+                            <th>Kapacitás</th>
+                            <th>Foglaltság</th>
+                            <th>Műveletek</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (!empty($szobak_lista)): ?>
+                            <?php foreach ($szobak_lista as $szoba): ?>
+                                <tr class="alert-row">
+                                    <td><strong>Szoba <?php echo htmlspecialchars($szoba['szobaszam']); ?></strong></td>
+                                    <td><?php echo htmlspecialchars($szoba['emelet']); ?>. emelet</td>
+                                    <td>
+                                        <span class="alert-tag">
+                                            <?php echo htmlspecialchars($szoba['tipus']); ?>
+                                        </span>
+                                    </td>
+                                    <td><?php echo htmlspecialchars($szoba['kapacitas']); ?> ágyas</td>
+                                    <td>
+                                        <strong><?php echo $szoba['foglalt_agyak']; ?> / <?php echo $szoba['kapacitas']; ?></strong>
+                                        
+                                        <?php if ($szoba['foglalt_agyak'] >= $szoba['kapacitas']): ?>
+                                            <span style="color: #e53e3e; font-weight: bold; margin-left: 10px;">(TELE)</span>
+                                        <?php else: ?>
+                                            <span style="color: #38a169; font-weight: bold; margin-left: 10px;">(VAN HELY)</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td>
+                                        <a href="betegkereso.php?szoba=<?php echo $szoba['sz_id']; ?>" style="color: #3182ce; text-decoration: none; font-weight: 600;">Betegek megtekintése</a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="6" class="no-alerts">Nincsenek rögzített szobák az adatbázisban.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        let timeLeft = 600; // 10 perc másodpercekben
+        const timerElement = document.getElementById('timer');
+
+        if (timerElement) {
+            const countdown = setInterval(() => {
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+
+                // Szép formázás (pl. 09:05 a 9:5 helyett)
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+
+                timerElement.textContent = `${minutes}:${seconds}`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    window.location.href = 'login.php?timeout=1'; // Automatikus dobás ha lejárt
+                }
+                timeLeft--;
+            }, 1000);
+        }
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitális Paraméterek - Kórházi Rendszer</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <div class="dashboard-wrapper">
+        
+        <aside class="sidebar">
+            <div class="logo-section">
+                <h2>Markusovszky Egyetemi Oktatókórház</h2>
+            </div>
+            <nav class="menu">
+                <a href="kezdolap.php" class="menu-item">Kezdőlap</a>
+                <a href="betegkereso.php" class="menu-item">Betegkereső</a>
+                <a href="parameterek.php" class="menu-item active">Vitális Paraméterek</a>
+                <a href="szobak.php" class="menu-item">Szobák</a>
+                
+                <?php if (isset($_SESSION['jogosultsag']) && $_SESSION['jogosultsag'] === 'Admin'): ?>
+                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó Felvétele</a>
+                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer Felvétele</a>
+                <?php endif; ?>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            
+            <header class="top-header">
+                <div class="page-title">
+                    <h1>Vitális paraméterek rögzítése</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-details">
+                        <p class="user-name">Ápoló: <?php echo htmlspecialchars($_SESSION['user_name'] ?? ''); ?></p>
+                        <p class="timeout-timer">Inaktivitás: <span id="timer">10:00</span></p>
+                    </div>
+                    <a href="logout.php" class="logout-btn">Kijelentkezés</a>
+                </div>
+            </header>
+
+            <section class="content-section">
+                <div class="form-container">
+                    <h2>Új mérési adatok bevitele</h2>
+                    
+                    <?php if (!empty($uzenet)): ?>
+                        <div class="alert <?php echo $uzenet_tipus === 'success' ? 'alert-success' : 'alert-error'; ?>">
+                            <?php echo htmlspecialchars($uzenet); ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <form method="POST" action="parameterek.php">
+                        
+                        <div class="form-group">
+                            <label for="beteg_id">Beteg kiválasztása:</label>
+                            <select id="beteg_id" name="beteg_id" class="form-control" required>
+                                <option value="">-- Kérem válasszon beteget --</option>
+                                <?php foreach ($betegek_lista as $beteg): ?>
+                                    <option value="<?php echo $beteg['bt_id']; ?>">
+                                        <?php echo htmlspecialchars($beteg['nev']) . " (TAJ: " . htmlspecialchars($beteg['taj']) . ")"; ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="vernyomas">Vérnyomás (Hgmm):</label>
+                            <input type="text" id="vernyomas" name="vernyomas" class="form-control" placeholder="pl. 120/80" pattern="^\d{2,3}\/\d{2,3}$" title="Kérem használja a helyes formátumot (pl. 120/80)" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pulzus">Pulzus (bpm):</label>
+                            <input type="number" id="pulzus" name="pulzus" class="form-control" placeholder="pl. 72" min="30" max="250" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="veroxigen">Véroxigén szint (%):</label>
+                            <input type="number" id="veroxigen" name="veroxigen" class="form-control" placeholder="pl. 98" min="50" max="100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="homerseklet">Hőmérséklet (°C):</label>
+                            <input type="number" step="0.1" id="homerseklet" name="homerseklet" class="form-control" placeholder="pl. 36.6" min="34.0" max="42.0" required>
+                        </div>
+
+                        <button type="submit" class="submit-btn">Mérés rögzítése</button>
+
+                    </form>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Kijelentkezési időzítő
+        let timeLeft = 600;
+        const timerElement = document.getElementById('timer');
+        if (timerElement) {
+            const countdown = setInterval(() => {
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+                timerElement.textContent = `${minutes}:${seconds}`;
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    window.location.href = 'login.php?timeout=1';
+                }
+                timeLeft--;
+            }, 1000);
+        }
+    </script>
+    
+</body>
+</html>

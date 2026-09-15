@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kórházi Rendszer - Betegkereső</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <div class="dashboard-wrapper">
+        
+        <aside class="sidebar">
+            <div class="logo-section">
+                <h2>Markusovszky Egyetemi Oktatókórház</h2>
+            </div>
+            <nav class="menu">
+                <a href="kezdolap.php" class="menu-item">Kezdőlap</a>
+                <a href="betegkereso.php" class="menu-item active">Betegkereső</a>
+                <a href="parameterek.php" class="menu-item">Vitális Paraméterek</a>
+                <a href="szobak.php" class="menu-item">Szobák</a>
+                
+                <?php if (isset($_SESSION['jogosultsag']) && $_SESSION['jogosultsag'] === 'Admin'): ?>
+                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó Felvétele</a>
+                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer Felvétele</a>
+                <?php endif; ?>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            
+            <header class="top-header">
+                <div class="page-title">
+                    <h1>Betegkereső</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-details">
+                        <p class="user-name">Ápoló: <?php echo htmlspecialchars($_SESSION['user_name'] ?? ''); ?></p>
+                        <p class="timeout-timer">Inaktivitás: <span id="timer">10:00</span></p>
+                    </div>
+                    <a href="logout.php" class="logout-btn">Kijelentkezés</a>
+                </div>
+            </header>
+
+            <form action="betegkereso.php" method="GET" class="search-container">
+                
+                <select name="search_type" class="search-select">
+                    <option value="nev" <?php echo ($search_type === 'nev') ? 'selected' : ''; ?>>Név alapján</option>
+                    <option value="taj" <?php echo ($search_type === 'taj') ? 'selected' : ''; ?>>TAJ szám alapján</option>
+                </select>
+
+                <input type="text" name="kereses" class="search-input" placeholder="Keresett adat megadása..." value="<?php echo htmlspecialchars($search_term ?? ''); ?>">
+                <button type="submit" class="search-btn">Keresés</button>
+                
+                <?php if ($sajat_szoba_id): ?>
+                    <a href="betegkereso.php?szoba=<?php echo $sajat_szoba_id; ?>" class="my-room-btn">Saját szobám (<?php echo htmlspecialchars($sajat_szobaszam); ?>)</a>
+                <?php endif; ?>
+
+                <a href="betegkereso.php" class="logout-btn" style="background-color: #edf2f7; color: #4a5568;">Szűrő törlése</a>
+            </form>
+
+            <section class="table-section">
+                <h2>Betegek Listája</h2>
+                
+                <table class="alerts-table">
+                    <thead>
+                        <tr>
+                            <th>Beteg Neve & TAJ</th>
+                            <th>Elhelyezés</th>
+                            <th>Vércsoport</th>
+                            <th>Allergia</th>
+                            <th>Diagnózis</th>
+                            <th>Műveletek</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (!empty($betegek_lista)): ?>
+                            <?php foreach ($betegek_lista as $beteg): ?>
+                                <tr class="alert-row">
+                                    <td>
+                                        <strong><?php echo htmlspecialchars($beteg['nev']); ?></strong>
+                                        
+                                        <?php if (isset($beteg['okos_talalat']) && $beteg['okos_talalat'] === true): ?>
+                                            <span class="ai-badge">Okos találat</span>
+                                        <?php endif; ?>
+                                        
+                                        <br>
+                                        <span style="font-size: 0.85rem; color: #718096;">TAJ: <?php echo htmlspecialchars($beteg['taj']); ?></span>
+                                    </td>
+                                    <td>
+                                        <?php if ($beteg['szobaszam']): ?>
+                                            Szoba <?php echo htmlspecialchars($beteg['szobaszam']); ?>
+                                        <?php else: ?>
+                                            <span style="color: #a0aec0; font-style: italic;">Nincs szobában</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td><strong><?php echo htmlspecialchars($beteg['ver']); ?></strong></td>
+                                    <td>
+                                        <?php if (!empty($beteg['allergia'])): ?>
+                                            <span class="alert-tag" style="background-color: #fed7d7; color: #c53030;">
+                                                <?php echo htmlspecialchars($beteg['allergia']); ?>
+                                            </span>
+                                        <?php else: ?>
+                                            <span style="color: #a0aec0;">-</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td><?php echo htmlspecialchars($beteg['diagnozis']); ?></td>
+                                    <td>
+                                        <a href="adatlap.php?id=<?php echo $beteg['bt_id']; ?>" style="color: #3182ce; text-decoration: none; font-weight: 600;">Adatlap</a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="6" class="no-alerts">Nincs a keresésnek megfelelő beteg.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        let timeLeft = 600;
+        const timerElement = document.getElementById('timer');
+        if (timerElement) {
+            const countdown = setInterval(() => {
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+                timerElement.textContent = `${minutes}:${seconds}`;
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    window.location.href = 'login.php?timeout=1';
+                }
+                timeLeft--;
+            }, 1000);
+        }
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Felhasználók hozzáadása</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <div class="dashboard-wrapper">
+        
+        <aside class="sidebar">
+            <div class="logo-section">
+                <h2>Markusovszky Egyetemi Oktatókórház</h2>
+            </div>
+            <nav class="menu">
+                <a href="kezdolap.php" class="menu-item">Kezdőlap</a>
+                <a href="betegkereso.php" class="menu-item">Betegkereső</a>
+                <a href="parameterek.php" class="menu-item">Vitális Paraméterek</a>
+                <a href="szobak.php" class="menu-item">Szobák</a>
+                
+                <?php if (isset($_SESSION['jogosultsag']) && $_SESSION['jogosultsag'] === 'Admin'): ?>
+                    <a href="ujfelhasznalo.php" class="menu-item active">Felhasználó Felvétele</a>
+                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer Felvétele</a>
+                <?php endif; ?>            
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            
+            <header class="top-header">
+                <div class="page-title">
+                    <h1>Felhasználókezelési Rendszer</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-details">
+                        <p class="user-name">Admin: <?php echo htmlspecialchars($_SESSION['user_name'] ?? ''); ?></p>
+                        <p class="timeout-timer">Inaktivitás: <span id="timer">10:00</span></p>
+                    </div>
+                    <a href="logout.php" class="logout-btn">Kijelentkezés</a>
+                </div>
+            </header>
+
+            <section class="content-section">
+                <div class="form-container">
+                    <h2>Új felhasználó regisztrációja</h2>
+                    
+                    <?php if (!empty($uzenet)): ?>
+                        <div class="alert <?php echo $uzenet_tipus === 'success' ? 'alert-success' : 'alert-error'; ?>">
+                            <?php echo htmlspecialchars($uzenet); ?>
+                        </div>
+                    <?php endif; ?>
+                    
+                    <form method="POST" action="ujfelhasznalo.php">
+                        
+                        <div class="form-group">
+                            <label for="nev">Munkatárs teljes neve:</label>
+                            <input type="text" id="nev" name="nev" class="form-control" placeholder="pl. Dr. Kovács Anna" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Intézményi e-mail cím:</label>
+                            <input type="email" id="email" name="email" class="form-control" placeholder="pl. kovacs.anna@korhaz.hu" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="telefonszam">Telefonszám:</label>
+                            <input type="text" id="telefonszam" name="telefonszam" class="form-control" placeholder="pl. +36301234567" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="osztaly">Kijelölt kórházi osztály:</label>
+                            <input type="text" id="osztaly" name="osztaly" class="form-control" placeholder="pl. Intenzív / Belgyógyászat">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="szakkepzettseg">Egészségügyi szakképzettség:</label>
+                            <input type="text" id="szakkepzettseg" name="szakkepzettseg" class="form-control" placeholder="pl. Diplomás ápoló / Főorvos">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="felhasznalonev">Egyedi felhasználónév:</label>
+                            <input type="text" id="felhasznalonev" name="felhasznalonev" class="form-control" placeholder="pl. kovacsanna96" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="jelszo">Kezdeti biztonsági jelszó:</label>
+                            <input type="password" id="jelszo" name="jelszo" class="form-control" placeholder="••••••••" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="szerep">Jogosultság:</label>
+                            <select id="szerep" name="szerep" class="form-control" required>
+                                <option value="">-- Kérem válasszon szerepkört --</option>
+                                <option value="Felhasznaló">Felhasználó</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="statusz">Munkajogi státusz:</label>
+                            <select id="statusz" name="statusz" class="form-control" required>
+                                <option value="Aktív">Aktív állományban</option>
+                                <option value="Szabadságon">Szabadságon</option>
+                                <option value="Betegszabadságon">Betegszabadságon</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="submit-btn">Felhasználó létrehozása</button>
+
+                    </form>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        let timeLeft = 600;
+        const timerElement = document.getElementById('timer');
+        if (timerElement) {
+            const countdown = setInterval(() => {
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+                timerElement.textContent = `${minutes}:${seconds}`;
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    window.location.href = 'login.php?timeout=1';
+                }
+                timeLeft--;
+            }, 1000);
+        }
+    </script>
+    
+</body>
+</html>

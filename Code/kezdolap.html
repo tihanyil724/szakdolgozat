@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kezdőlap - Kórházi Rendszer</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <div class="dashboard-wrapper">
+        
+        <aside class="sidebar">
+            <div class="logo-section">
+                <h2>Markusovszky Kórház</h2>
+            </div>
+            <nav class="menu">
+                <a href="kezdolap.php" class="menu-item active">Kezdőlap</a>
+                <a href="betegkereso.php" class="menu-item">Betegkereső</a>
+                <a href="parameterek.php" class="menu-item">Vitális Paraméterek</a>
+                <a href="szobak.php" class="menu-item">Szobák</a>
+                
+                <?php if (isset($_SESSION['jogosultsag']) && $_SESSION['jogosultsag'] === 'Admin'): ?>
+                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó Felvétele</a>
+                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer Felvétele</a>
+                <?php endif; ?>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            
+            <header class="top-header">
+                <div class="page-title">
+                    <h1>Dashboard</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-details">
+                        <p class="user-name">Ápoló: <?php echo htmlspecialchars($_SESSION['user_name'] ?? ''); ?></p>
+                        <p class="timeout-timer">Inaktivitás: <span id="timer">10:00</span></p>
+                    </div>
+                    <a href="logout.php" class="logout-btn">Kijelentkezés</a>
+                </div>
+            </header>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>Összes Páciens</h3>
+                    <div class="card-value"><?php echo $betegek_szama; ?></div>
+                </div>
+                <div class="card">
+                    <h3>Foglalt ágyak</h3>
+                    <div class="card-value"><?php echo $foglalt_agyak; ?></div>
+                </div>
+                <div class="card <?php echo $aktiv_riasztasok_szama > 0 ? 'card-critical' : 'card-safe'; ?>">
+                    <h3>Kritikus Riasztások</h3>
+                    <div class="card-value"><?php echo $aktiv_riasztasok_szama; ?></div>
+                </div>
+                <div class="card">
+                    <h3>Mai Mérések</h3>
+                    <div class="card-value"><?php echo $mai_meresek; ?></div>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <h2>Aktuális Riasztások és Kiemelt Esetek</h2>
+                
+                <?php if ($aktiv_riasztasok_szama > 0): ?>
+                    <table class="alerts-table">
+                        <thead>
+                            <tr>
+                                <th>Beteg Neve</th>
+                                <th>Kórterem</th>
+                                <th>Mérés Időpontja</th>
+                                <th>Kritikus Eltérések</th>
+                                <th>Mérést végezte</th>
+                                <th>Művelet</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($kritikus_riasztasok as $riasztas): ?>
+                                <tr class="alert-row">
+                                    <td><strong><?php echo htmlspecialchars($riasztas['nev']); ?></strong></td>
+                                    <td><?php echo $riasztas['szobaszam'] ? $riasztas['szobaszam'] . '. szoba' : '-'; ?></td>
+                                    <td><?php echo date('Y.m.d H:i', strtotime($riasztas['idopont'])); ?></td>
+                                    <td>
+                                        <?php foreach ($riasztas['ok'] as $ok_szoveg): ?>
+                                            <span class="alert-tag"><?php echo htmlspecialchars($ok_szoveg); ?></span>
+                                        <?php endforeach; ?>
+                                    </td>
+                                    <td><?php echo htmlspecialchars($riasztas['merte'] ?? '-'); ?></td>
+                                    <td>
+                                        <a href="adatlap.php?id=<?php echo $riasztas['bt_id']; ?>" class="alert-link">Adatlap</a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php else: ?>
+                    <div class="no-alerts">
+                        Jelenleg nincs aktív kritikus riasztás a rendszerben. Minden paraméter a normál tartományon belül van.
+                    </div>
+                <?php endif; ?>
+            </div>
+
+        </main>
+    </div>
+    
+    <script>
+        let timeLeft = 600;
+        const timerElement = document.getElementById('timer');
+        if (timerElement) {
+            const countdown = setInterval(() => {
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+                timerElement.textContent = `${minutes}:${seconds}`;
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    window.location.href = 'login.php?timeout=1';
+                }
+                timeLeft--;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

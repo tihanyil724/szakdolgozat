@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beteg Adatlapja - Kórházi Rendszer</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="logo-section">
+                <h2>Markusovszky Kórház</h2>
+            </div>
+            <nav class="menu">
+                <a href="kezdolap.php" class="menu-item">Kezdőlap</a>
+                <a href="betegkereso.php" class="menu-item">Betegkereső</a>
+                <a href="parameterek.php" class="menu-item">Vitális Paraméterek</a>
+                <a href="szobak.php" class="menu-item">Szobák</a>
+                
+                <?php if (isset($_SESSION['jogosultsag']) && $_SESSION['jogosultsag'] === 'Admin'): ?>
+                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó Felvétele</a>
+                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer Felvétele</a>
+                <?php endif; ?>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            
+            <header class="top-header">
+                <div class="page-title">
+                    <h1>Betegkezelőlap</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-details">
+                        <p class="user-name">Ápoló: <?php echo htmlspecialchars($_SESSION['user_name'] ?? ''); ?></p>
+                        <p class="timeout-timer">Inaktivitás: <span id="timer">10:00</span></p>
+                    </div>
+                    <a href="logout.php" class="logout-btn">Kijelentkezés</a>
+                </div>
+            </header>
+
+            <div class="profile-header-card">
+                <div class="profile-header-info">
+                    <h1><?php echo htmlspecialchars($beteg['nev']); ?></h1>
+                    <p>TAJ: <strong><?php echo htmlspecialchars($beteg['taj']); ?></strong> | <?php echo htmlspecialchars($beteg['nem']); ?> | Életkor: <?php echo $eletkor; ?> év (<?php echo htmlspecialchars($beteg['szuldatum']); ?>)</p>
+                </div>
+                <a href="betegkereso.php" class="back-btn">Vissza a keresőhöz</a>
+            </div>
+
+            <div class="profile-grid">
+                
+                <div class="profile-card" style="border-top-color: #3182ce;">
+                    <h3>Alapadatok és Elhelyezés</h3>
+                    <div class="info-row"><span class="info-label">Diagnózis:</span> <span class="info-value" style="font-weight:bold; color:#2c3e50;"><?php echo htmlspecialchars($beteg['diagnozis']); ?></span></div>
+                    <div class="info-row"><span class="info-label">Kórterem:</span> <span class="info-value"><?php echo $beteg['szobaszam'] ? $beteg['szobaszam'] . ". szoba (" . $beteg['emelet'] . ". emelet, " . $beteg['tipus'] . ")" : "Nincs beosztva"; ?></span></div>
+                    <div class="info-row"><span class="info-label">Vércsoport:</span> <span class="badge-blood"><?php echo htmlspecialchars($beteg['ver']); ?></span></div>
+                    <div class="info-row" style="margin-top: 15px;">
+                        <span class="info-label">Allergiák:</span> 
+                        <?php if (!empty($beteg['allergia'])): ?>
+                        <?php else: ?>
+                            <span class="badge-no-allergy">Nincs ismert allergia</span>
+                        <?php endif; ?>
+                    </div>
+                    <hr style="margin: 15px 0; border: 0; border-top: 1px solid #edf2f7;">
+                    <div class="info-row"><span class="info-label">Anyja neve:</span> <span class="info-value"><?php echo htmlspecialchars($beteg['anyjaneve']); ?></span></div>
+                    <div class="info-row"><span class="info-label">Telefon:</span> <span class="info-value"><?php echo htmlspecialchars($beteg['telefonszam']); ?></span></div>
+                </div>
+
+                <div class="profile-card" style="border-top-color: #38a169;">
+                    <h3>Aktuális Gyógyszerelés</h3>
+                    <?php if (!empty($gyogyszerek)): ?>
+                        <?php foreach ($gyogyszerek as $gy): ?>
+                            <div class="list-item">
+                                <h4><?php echo htmlspecialchars($gy['nev']); ?> <span style="font-size:0.85rem; color:#718096; font-weight:normal;">(<?php echo htmlspecialchars($gy['hatoanyag']); ?>)</span></h4>
+                                <p><strong>Adagolás:</strong> <?php echo htmlspecialchars($gy['adagolas']); ?> | <strong>Mód:</strong> <?php echo htmlspecialchars($gy['beadas']); ?></p>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p style="color: #a0aec0; font-style: italic;">Nincs elrendelt gyógyszeres terápia.</p>
+                    <?php endif; ?>
+                </div>
+
+                <div class="profile-card" style="border-top-color: #d69e2e;">
+                    <h3>Műtétek és Beavatkozások</h3>
+                    <?php if (!empty($mutetek)): ?>
+                        <?php foreach ($mutetek as $m): ?>
+                            <div class="list-item" style="border-left-color: #d69e2e;">
+                                <h4 style="color: #b7791f;"><?php echo htmlspecialchars($m['leiras']); ?></h4>
+                                <p><strong>Időpont:</strong> <?php echo date('Y.m.d H:i', strtotime($m['idopont'])); ?></p>
+                                <p><strong>Orvos:</strong> <?php echo htmlspecialchars($m['orvos_nev'] ?? 'Ismeretlen'); ?></p>
+                                <p><strong>Altatás:</strong> <?php echo $m['altatas'] ? '<span style="color:#e53e3e; font-weight:bold;">Igen</span>' : 'Nem'; ?></p>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p style="color: #a0aec0; font-style: italic;">Nincs rögzített beavatkozás a beteghez.</p>
+                    <?php endif; ?>
+                </div>
+
+                <div class="profile-card" style="border-top-color: #e53e3e;">
+                    <h3>Utolsó Mérések</h3>
+                    <?php if (!empty($meresek)): ?>
+                        <table class="alerts-table" style="font-size: 0.9rem;">
+                            <thead>
+                                <tr>
+                                    <th>Időpont</th>
+                                    <th>Vérny.</th>
+                                    <th>Pulz.</th>
+                                    <th>O2</th>
+                                    <th>Hő</th>
+                                    <th>Mérést végezte</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($meresek as $meres): ?>
+                                    <tr>
+                                        <td><?php echo date('m.d H:i', strtotime($meres['idopont'])); ?></td>
+                                        <td><strong><?php echo htmlspecialchars($meres['vernyomas']); ?></strong></td>
+                                        <td><?php echo $meres['pulzus']; ?></td>
+                                        <td><?php echo $meres['veroxigen']; ?>%</td>
+                                        <td><?php echo $meres['homerseklet']; ?>°C</td>
+                                        <td><?php echo $meres['merest_vegezte']; ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    <?php else: ?>
+                        <p style="color: #a0aec0; font-style: italic;">Nincs rögzített vitális paraméter.</p>
+                    <?php endif; ?>
+                    <a href="parameterek.php" style="display:block; text-align:center; margin-top:15px; color:#3182ce; font-weight:bold; text-decoration:none;">+ Új mérés rögzítése</a>
+                </div>
+
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Kijelentkezési időzítő
+        let timeLeft = 600;
+        const timerElement = document.getElementById('timer');
+        if (timerElement) {
+            const countdown = setInterval(() => {
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+                timerElement.textContent = `${minutes}:${seconds}`;
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    window.location.href = 'login.php?timeout=1';
+                }
+                timeLeft--;
+            }, 1000);
+        }
+    </script>
+
+</body>
+</html>

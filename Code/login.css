@@ -1,0 +1,202 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body, html {
+    height: 100%;
+    overflow: hidden; /* Görgetősáv kizárása */
+}
+
+.login-wrapper {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+}
+
+.login-left {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    z-index: 2;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 380px;
+    padding: 20px;
+}
+
+h1 {
+    color: #2c3e50;
+    margin-bottom: 12px;
+    font-size: 2rem;
+    text-align: center;
+}
+
+.login-box p {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.error-msg {
+    color: #d63031;
+    background-color: #ff818133;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #d63031;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.success-msg {
+    color: #27ae60;
+    background-color: #2ecc7122;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #27ae60;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.debug-notice {
+    background-color: #ebf5fb;
+    color: #2980b9;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #aed6f1;
+    border-left: 4px solid #3498db;
+    margin-bottom: 20px;
+    font-size: 0.88rem;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.debug-notice strong {
+    color: #1a5276;
+    font-size: 1rem;
+    letter-spacing: 2px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.input-group label {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #34495e;
+    font-size: 0.95rem;
+}
+
+.input-group input {
+    padding: 12px;
+    border: 1px solid #bdc3c7;
+    border-radius: 6px;
+    font-size: 1rem;
+    outline: none;
+    transition: 0.3s;
+}
+
+.input-group input:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+}
+
+#otp_kod {
+    font-size: 1.8rem;
+    letter-spacing: 8px;
+    text-align: center;
+    font-weight: 700;
+    color: #2c3e50;
+    padding: 10px;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.login-btn:hover {
+    background-color: #2980b9;
+}
+
+.forgot-password-box,
+.back-link-box {
+    margin-top: 18px;
+    text-align: center;
+}
+
+.forgot-password-link {
+    color: #3498db; 
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s ease, text-decoration 0.2s ease;
+}
+
+.forgot-password-link:hover {
+    color: #2980b9;
+    text-decoration: underline;
+}
+
+.back-link-box a {
+    color: #7f8c8d;
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.back-link-box a:hover {
+    color: #34495e;
+    text-decoration: underline;
+}
+
+.login-right {
+    flex: 1.2;
+    position: relative;
+    background-image: url('Képek/korhaz.jpg');
+    background-size: cover;
+    background-position: center;
+    clip-path: ellipse(100% 140% at 100% 50%);
+}
+
+.hospital-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(44, 62, 80, 0.2);
+}
+
+@media (max-width: 768px) {
+    .login-right {
+        display: none;
+    }
+    
+    .login-box {
+        max-width: 90%;
+    }
+}
