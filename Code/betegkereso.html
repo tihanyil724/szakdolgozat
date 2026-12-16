@@ -17,12 +17,13 @@
             <nav class="menu">
                 <a href="kezdolap.php" class="menu-item">Kezdőlap</a>
                 <a href="betegkereso.php" class="menu-item active">Betegkereső</a>
-                <a href="parameterek.php" class="menu-item">Vitális Paraméterek</a>
+                <a href="parameterek.php" class="menu-item">Vitális paraméterek</a>
                 <a href="szobak.php" class="menu-item">Szobák</a>
                 
+                <!-- csak adminnal látható menüpontok -->
                 <?php if (isset($_SESSION['jogosultsag']) && $_SESSION['jogosultsag'] === 'Admin'): ?>
-                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó Felvétele</a>
-                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer Felvétele</a>
+                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó felvétele</a>
+                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer felvétele</a>
                 <?php endif; ?>
             </nav>
         </aside>
@@ -42,6 +43,7 @@
                 </div>
             </header>
 
+            <!-- keresés név vagy taj alapján, saját szoba -->
             <form action="betegkereso.php" method="GET" class="search-container">
                 
                 <select name="search_type" class="search-select">
@@ -53,19 +55,20 @@
                 <button type="submit" class="search-btn">Keresés</button>
                 
                 <?php if ($sajat_szoba_id): ?>
-                    <a href="betegkereso.php?szoba=<?php echo $sajat_szoba_id; ?>" class="my-room-btn">Saját szobám (<?php echo htmlspecialchars($sajat_szobaszam); ?>)</a>
+                    <a href="betegkereso.php?szoba=<?php echo (int)$sajat_szoba_id; ?>" class="my-room-btn">Saját szobám (<?php echo htmlspecialchars($sajat_szobaszam); ?>)</a>
                 <?php endif; ?>
 
                 <a href="betegkereso.php" class="logout-btn" style="background-color: #edf2f7; color: #4a5568;">Szűrő törlése</a>
             </form>
 
+            <!-- találati lista -->
             <section class="table-section">
-                <h2>Betegek Listája</h2>
+                <h2>Betegek listája</h2>
                 
                 <table class="alerts-table">
                     <thead>
                         <tr>
-                            <th>Beteg Neve & TAJ</th>
+                            <th>Beteg neve & TAJ</th>
                             <th>Elhelyezés</th>
                             <th>Vércsoport</th>
                             <th>Allergia</th>
@@ -79,11 +82,6 @@
                                 <tr class="alert-row">
                                     <td>
                                         <strong><?php echo htmlspecialchars($beteg['nev']); ?></strong>
-                                        
-                                        <?php if (isset($beteg['okos_talalat']) && $beteg['okos_talalat'] === true): ?>
-                                            <span class="ai-badge">Okos találat</span>
-                                        <?php endif; ?>
-                                        
                                         <br>
                                         <span style="font-size: 0.85rem; color: #718096;">TAJ: <?php echo htmlspecialchars($beteg['taj']); ?></span>
                                     </td>
@@ -106,7 +104,7 @@
                                     </td>
                                     <td><?php echo htmlspecialchars($beteg['diagnozis']); ?></td>
                                     <td>
-                                        <a href="adatlap.php?id=<?php echo $beteg['bt_id']; ?>" style="color: #3182ce; text-decoration: none; font-weight: 600;">Adatlap</a>
+                                        <a href="adatlap.php?id=<?php echo (int)$beteg['bt_id']; ?>" style="color: #3182ce; text-decoration: none; font-weight: 600;">Adatlap</a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -123,6 +121,7 @@
     </div>
 
     <script>
+        // 10 perces inaktivitási visszaszámláló
         let timeLeft = 600;
         const timerElement = document.getElementById('timer');
         if (timerElement) {
