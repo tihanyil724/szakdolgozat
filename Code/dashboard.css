@@ -1,4 +1,3 @@
-/* Alapbeállítások és Reset */
 * {
     margin: 0;
     padding: 0;
@@ -7,20 +6,19 @@
 }
 
 body {
-    background-color: #f5f7fa; /* Halvány orvosi szürke háttér */
+    background-color: #f5f7fa;
     color: #2c3e50;
     height: 100vh;
     overflow: hidden;
 }
 
-/* Fő elrendezés (Sidebar + Tartalom egymás mellett) */
 .dashboard-wrapper {
     display: flex;
     height: 100vh;
     width: 100vw;
 }
 
-/* BAL OLDALI MENÜSÁV (Sidebar) */
+/* oldalsáv */
 .sidebar {
     width: 260px;
     background-color: #ffffff;
@@ -39,7 +37,7 @@ body {
 
 .logo-section h2 {
     font-size: 1.3rem;
-    color: #2b6cb0; /* Kórház kék */
+    color: #2b6cb0;
     font-weight: 700;
     letter-spacing: 1px;
 }
@@ -71,14 +69,13 @@ body {
     font-weight: 600;
 }
 
-/* JOBB OLDALI TARTALOMTERÜLET */
+/* főbb tartalomrész, belső görgetéssel */
 .main-content {
     flex: 1;
     padding: 30px;
-    overflow-y: auto; /* Ha sok a riasztás, lehessen görgetni a belső részt */
+    overflow-y: auto;
 }
 
-/* FELSŐ SÁV (Header) */
 .top-header {
     display: flex;
     justify-content: space-between;
@@ -87,7 +84,7 @@ body {
     background-color: #ffffff;
     padding: 20px;
     border-radius: 12px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
 }
 
 .page-title h1 {
@@ -130,10 +127,10 @@ body {
     background-color: #fed7d7;
 }
 
-/* STATISZTIKAI KÁRTYÁK (Grid elrendezés) */
+/* kezdőoldali kártyák */
 .cards-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr); /* 4 egyenlő oszlop */
+    grid-template-columns: repeat(4, 1fr);
     gap: 20px;
     margin-bottom: 40px;
 }
@@ -143,7 +140,7 @@ body {
     padding: 25px;
     border-radius: 12px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
-    border-left: 4px solid #4299e1; /* Kék díszcsík az alap kártyáknak */
+    border-left: 4px solid #4299e1;
 }
 
 .card h3 {
@@ -160,10 +157,10 @@ body {
     color: #2d3748;
 }
 
-/* KRITIKUS RIASZTÁSOK KIEMELT STÍLUSA (Ha a PHP aktiválja) */
+/* kritikus riasztás kiemelése */
 .card.card-critical {
     background-color: #fff5f5;
-    border-left: 4px solid #e53e3e; /* Piros csík */
+    border-left: 4px solid #e53e3e;
 }
 
 .card.card-critical h3 {
@@ -174,7 +171,6 @@ body {
     color: #e53e3e;
 }
 
-/* ALSÓ TÁBLÁZAT SZEKCIÓ */
 .table-section {
     background-color: #ffffff;
     padding: 30px;
@@ -213,7 +209,6 @@ body {
     background-color: #f8fafc;
 }
 
-/* Kis piros címke a riasztás szövegének */
 .alert-tag {
     background-color: #fed7d7;
     color: #c53030;
@@ -231,7 +226,7 @@ body {
     font-style: italic;
 }
 
-/* --- OKOS BETEGKERESŐ STÍLUSOK --- */
+/* betegkereső sáv és gombok */
 .search-container {
     background-color: #ffffff;
     padding: 20px;
@@ -310,7 +305,7 @@ body {
     vertical-align: middle;
 }
 
-/* --- VITÁLIS PARAMÉTEREK ŰRLAP STÍLUSAI --- */
+/* vitális paraméter űrlap */
 .form-container {
     background-color: #ffffff;
     border-radius: 12px;
@@ -375,7 +370,6 @@ body {
     background-color: #2b6cb0;
 }
 
-/* Visszajelző üzenetek az űrlaphoz */
 .alert {
     padding: 15px;
     border-radius: 8px;
@@ -395,7 +389,8 @@ body {
     color: #822727;
     border: 1px solid #feb2b2;
 }
-/* --- BETEG ADATLAP (KÓRLAP) STÍLUSOK --- */
+
+/* beteg adatlap nézet */
 .profile-header-card {
     background: linear-gradient(135deg, #2b6cb0 0%, #4299e1 100%);
     color: white;
@@ -442,7 +437,7 @@ body {
     background-color: white;
     padding: 25px;
     border-radius: 12px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
     border-top: 4px solid #cbd5e0;
 }
 
@@ -514,8 +509,7 @@ body {
     margin-bottom: 3px;
 }
 
-/* --- RESZPONZIVITÁS --- */
-/* (Ha kisebb a képernyő, a kártyák egymás alá ugranak) */
+/* kisebb képernyők */
 @media (max-width: 1024px) {
     .cards-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -526,10 +520,12 @@ body {
     .dashboard-wrapper {
         flex-direction: column;
     }
+
     .sidebar {
         width: 100%;
         height: auto;
     }
+
     .cards-grid {
         grid-template-columns: 1fr;
     }
