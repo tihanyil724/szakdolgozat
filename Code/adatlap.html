@@ -16,12 +16,13 @@
             <nav class="menu">
                 <a href="kezdolap.php" class="menu-item">Kezdőlap</a>
                 <a href="betegkereso.php" class="menu-item">Betegkereső</a>
-                <a href="parameterek.php" class="menu-item">Vitális Paraméterek</a>
+                <a href="parameterek.php" class="menu-item">Vitális paraméterek</a>
                 <a href="szobak.php" class="menu-item">Szobák</a>
                 
+                <!-- csak adminnal látható menüpontok -->
                 <?php if (isset($_SESSION['jogosultsag']) && $_SESSION['jogosultsag'] === 'Admin'): ?>
-                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó Felvétele</a>
-                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer Felvétele</a>
+                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó felvétele</a>
+                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer felvétele</a>
                 <?php endif; ?>
             </nav>
         </aside>
@@ -52,13 +53,14 @@
             <div class="profile-grid">
                 
                 <div class="profile-card" style="border-top-color: #3182ce;">
-                    <h3>Alapadatok és Elhelyezés</h3>
+                    <h3>Alapadatok és elhelyezés</h3>
                     <div class="info-row"><span class="info-label">Diagnózis:</span> <span class="info-value" style="font-weight:bold; color:#2c3e50;"><?php echo htmlspecialchars($beteg['diagnozis']); ?></span></div>
-                    <div class="info-row"><span class="info-label">Kórterem:</span> <span class="info-value"><?php echo $beteg['szobaszam'] ? $beteg['szobaszam'] . ". szoba (" . $beteg['emelet'] . ". emelet, " . $beteg['tipus'] . ")" : "Nincs beosztva"; ?></span></div>
+                    <div class="info-row"><span class="info-label">Kórterem:</span> <span class="info-value"><?php echo $beteg['szobaszam'] ? htmlspecialchars($beteg['szobaszam']) . ". szoba (" . htmlspecialchars($beteg['emelet']) . ". emelet, " . htmlspecialchars($beteg['tipus']) . ")" : "Nincs beosztva"; ?></span></div>
                     <div class="info-row"><span class="info-label">Vércsoport:</span> <span class="badge-blood"><?php echo htmlspecialchars($beteg['ver']); ?></span></div>
                     <div class="info-row" style="margin-top: 15px;">
                         <span class="info-label">Allergiák:</span> 
                         <?php if (!empty($beteg['allergia'])): ?>
+                            <span class="info-value"><?php echo htmlspecialchars($beteg['allergia']); ?></span>
                         <?php else: ?>
                             <span class="badge-no-allergy">Nincs ismert allergia</span>
                         <?php endif; ?>
@@ -69,7 +71,7 @@
                 </div>
 
                 <div class="profile-card" style="border-top-color: #38a169;">
-                    <h3>Aktuális Gyógyszerelés</h3>
+                    <h3>Aktuális gyógyszerelés</h3>
                     <?php if (!empty($gyogyszerek)): ?>
                         <?php foreach ($gyogyszerek as $gy): ?>
                             <div class="list-item">
@@ -83,7 +85,7 @@
                 </div>
 
                 <div class="profile-card" style="border-top-color: #d69e2e;">
-                    <h3>Műtétek és Beavatkozások</h3>
+                    <h3>Műtétek és beavatkozások</h3>
                     <?php if (!empty($mutetek)): ?>
                         <?php foreach ($mutetek as $m): ?>
                             <div class="list-item" style="border-left-color: #d69e2e;">
@@ -99,7 +101,7 @@
                 </div>
 
                 <div class="profile-card" style="border-top-color: #e53e3e;">
-                    <h3>Utolsó Mérések</h3>
+                    <h3>Utolsó mérések</h3>
                     <?php if (!empty($meresek)): ?>
                         <table class="alerts-table" style="font-size: 0.9rem;">
                             <thead>
@@ -117,10 +119,10 @@
                                     <tr>
                                         <td><?php echo date('m.d H:i', strtotime($meres['idopont'])); ?></td>
                                         <td><strong><?php echo htmlspecialchars($meres['vernyomas']); ?></strong></td>
-                                        <td><?php echo $meres['pulzus']; ?></td>
-                                        <td><?php echo $meres['veroxigen']; ?>%</td>
-                                        <td><?php echo $meres['homerseklet']; ?>°C</td>
-                                        <td><?php echo $meres['merest_vegezte']; ?></td>
+                                        <td><?php echo htmlspecialchars((string)$meres['pulzus']); ?></td>
+                                        <td><?php echo htmlspecialchars((string)$meres['veroxigen']); ?>%</td>
+                                        <td><?php echo htmlspecialchars((string)$meres['homerseklet']); ?>°C</td>
+                                        <td><?php echo htmlspecialchars($meres['merest_vegezte']); ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -136,7 +138,7 @@
     </div>
     
     <script>
-        // Kijelentkezési időzítő
+        // 10 perc inaktivitás után visszadob a bejelentkezésre
         let timeLeft = 600;
         const timerElement = document.getElementById('timer');
         if (timerElement) {
