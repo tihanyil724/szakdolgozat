@@ -2,7 +2,7 @@
 session_start();
 
 if (empty($_SESSION['user_id'])) {
-    // bejelentkezé nálkül ne lehessen megnyitni az adatlapot
+    // bejelentkezés nálkül ne lehessen megnyitni az adatlapot
     header("Location: login.php");
     exit;
 }
