@@ -10,6 +10,7 @@
 
     <div class="dashboard-wrapper">
         
+        <!-- oldalsav -->
         <aside class="sidebar">
             <div class="logo-section">
                 <h2>Markusovszky Egyetemi Oktatókórház</h2>
@@ -17,18 +18,19 @@
             <nav class="menu">
                 <a href="kezdolap.php" class="menu-item">Kezdőlap</a>
                 <a href="betegkereso.php" class="menu-item">Betegkereső</a>
-                <a href="parameterek.php" class="menu-item active">Vitális Paraméterek</a>
+                <a href="parameterek.php" class="menu-item active">Vitális paraméterek</a>
                 <a href="szobak.php" class="menu-item">Szobák</a>
                 
                 <?php if (isset($_SESSION['jogosultsag']) && $_SESSION['jogosultsag'] === 'Admin'): ?>
-                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó Felvétele</a>
-                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer Felvétele</a>
+                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó felvétele</a>
+                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer felvétele</a>
                 <?php endif; ?>
             </nav>
         </aside>
 
         <main class="main-content">
             
+            <!-- fejléc és inaktivitási számláló -->
             <header class="top-header">
                 <div class="page-title">
                     <h1>Vitális paraméterek rögzítése</h1>
@@ -47,11 +49,12 @@
                     <h2>Új mérési adatok bevitele</h2>
                     
                     <?php if (!empty($uzenet)): ?>
-                        <div class="alert <?php echo $uzenet_tipus === 'success' ? 'alert-success' : 'alert-error'; ?>">
+                        <div class="alert <?php echo ($uzenet_tipus ?? '') === 'success' ? 'alert-success' : 'alert-error'; ?>">
                             <?php echo htmlspecialchars($uzenet); ?>
                         </div>
                     <?php endif; ?>
 
+                    <!-- mérést rögzítő űrlap -->
                     <form method="POST" action="parameterek.php">
                         
                         <div class="form-group">
@@ -59,7 +62,7 @@
                             <select id="beteg_id" name="beteg_id" class="form-control" required>
                                 <option value="">-- Kérem válasszon beteget --</option>
                                 <?php foreach ($betegek_lista as $beteg): ?>
-                                    <option value="<?php echo $beteg['bt_id']; ?>">
+                                    <option value="<?php echo (int)$beteg['bt_id']; ?>">
                                         <?php echo htmlspecialchars($beteg['nev']) . " (TAJ: " . htmlspecialchars($beteg['taj']) . ")"; ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -96,7 +99,7 @@
     </div>
 
     <script>
-        // Kijelentkezési időzítő
+        // 10 perc inaktivitás után kijelentkeztetés
         let timeLeft = 600;
         const timerElement = document.getElementById('timer');
         if (timerElement) {
