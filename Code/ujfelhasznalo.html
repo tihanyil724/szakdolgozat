@@ -10,6 +10,7 @@
 
     <div class="dashboard-wrapper">
         
+        <!-- oldalsáv -->
         <aside class="sidebar">
             <div class="logo-section">
                 <h2>Markusovszky Egyetemi Oktatókórház</h2>
@@ -17,21 +18,22 @@
             <nav class="menu">
                 <a href="kezdolap.php" class="menu-item">Kezdőlap</a>
                 <a href="betegkereso.php" class="menu-item">Betegkereső</a>
-                <a href="parameterek.php" class="menu-item">Vitális Paraméterek</a>
+                <a href="parameterek.php" class="menu-item">Vitális paraméterek</a>
                 <a href="szobak.php" class="menu-item">Szobák</a>
                 
                 <?php if (isset($_SESSION['jogosultsag']) && $_SESSION['jogosultsag'] === 'Admin'): ?>
-                    <a href="ujfelhasznalo.php" class="menu-item active">Felhasználó Felvétele</a>
-                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer Felvétele</a>
+                    <a href="ujfelhasznalo.php" class="menu-item active">Felhasználó felvétele</a>
+                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer felvétele</a>
                 <?php endif; ?>            
             </nav>
         </aside>
 
         <main class="main-content">
             
+            <!-- fejléc és inaktivitási számláló -->
             <header class="top-header">
                 <div class="page-title">
-                    <h1>Felhasználókezelési Rendszer</h1>
+                    <h1>Felhasználókezelési rendszer</h1>
                 </div>
                 <div class="user-info">
                     <div class="user-details">
@@ -47,11 +49,12 @@
                     <h2>Új felhasználó regisztrációja</h2>
                     
                     <?php if (!empty($uzenet)): ?>
-                        <div class="alert <?php echo $uzenet_tipus === 'success' ? 'alert-success' : 'alert-error'; ?>">
+                        <div class="alert <?php echo ($uzenet_tipus ?? '') === 'success' ? 'alert-success' : 'alert-error'; ?>">
                             <?php echo htmlspecialchars($uzenet); ?>
                         </div>
                     <?php endif; ?>
                     
+                    <!-- új munkatárs felvétele -->
                     <form method="POST" action="ujfelhasznalo.php">
                         
                         <div class="form-group">
@@ -117,6 +120,7 @@
     </div>
 
     <script>
+        // 10 perces inaktivitás után kijelentkeztető oldalra visz
         let timeLeft = 600;
         const timerElement = document.getElementById('timer');
         if (timerElement) {
