@@ -10,6 +10,7 @@
 
     <div class="dashboard-wrapper">
         
+        <!-- oldalsáv -->
         <aside class="sidebar">
             <div class="logo-section">
                 <h2>Markusovszky Egyetemi Oktatókórház</h2>
@@ -17,21 +18,22 @@
             <nav class="menu">
                 <a href="kezdolap.php" class="menu-item">Kezdőlap</a>
                 <a href="betegkereso.php" class="menu-item">Betegkereső</a>
-                <a href="parameterek.php" class="menu-item">Vitális Paraméterek</a>
+                <a href="parameterek.php" class="menu-item">Vitális paraméterek</a>
                 <a href="szobak.php" class="menu-item active">Szobák</a>
                 
                 <?php if (isset($_SESSION['jogosultsag']) && $_SESSION['jogosultsag'] === 'Admin'): ?>
-                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó Felvétele</a>
-                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer Felvétele</a>
+                    <a href="ujfelhasznalo.php" class="menu-item">Felhasználó felvétele</a>
+                    <a href="ujgyogyszer.php" class="menu-item">Gyógyszer felvétele</a>
                 <?php endif; ?>
             </nav>
         </aside>
 
         <main class="main-content">
             
+            <!-- fejléc es inaktivitási számláló -->
             <header class="top-header">
                 <div class="page-title">
-                    <h1>Szobák Listája</h1>
+                    <h1>Szobák listája</h1>
                 </div>
                 <div class="user-info">
                     <div class="user-details">
@@ -43,8 +45,9 @@
             </header>
 
             <section class="table-section">
-                <h2>Osztályos Kórtermek Foglaltsága</h2>
+                <h2>Kórtermek foglaltsága</h2>
                 
+                <!-- szobák és aktuális aáykihasználtság -->
                 <table class="alerts-table">
                     <thead>
                         <tr>
@@ -60,25 +63,25 @@
                         <?php if (!empty($szobak_lista)): ?>
                             <?php foreach ($szobak_lista as $szoba): ?>
                                 <tr class="alert-row">
-                                    <td><strong>Szoba <?php echo htmlspecialchars($szoba['szobaszam']); ?></strong></td>
-                                    <td><?php echo htmlspecialchars($szoba['emelet']); ?>. emelet</td>
+                                    <td><strong>Szoba <?php echo htmlspecialchars((string)$szoba['szobaszam']); ?></strong></td>
+                                    <td><?php echo htmlspecialchars((string)$szoba['emelet']); ?>. emelet</td>
                                     <td>
                                         <span class="alert-tag">
-                                            <?php echo htmlspecialchars($szoba['tipus']); ?>
+                                            <?php echo htmlspecialchars((string)$szoba['tipus']); ?>
                                         </span>
                                     </td>
-                                    <td><?php echo htmlspecialchars($szoba['kapacitas']); ?> ágyas</td>
+                                    <td><?php echo htmlspecialchars((string)$szoba['kapacitas']); ?> ágyas</td>
                                     <td>
-                                        <strong><?php echo $szoba['foglalt_agyak']; ?> / <?php echo $szoba['kapacitas']; ?></strong>
+                                        <strong><?php echo (int)$szoba['foglalt_agyak']; ?> / <?php echo (int)$szoba['kapacitas']; ?></strong>
                                         
-                                        <?php if ($szoba['foglalt_agyak'] >= $szoba['kapacitas']): ?>
+                                        <?php if ((int)$szoba['foglalt_agyak'] >= (int)$szoba['kapacitas']): ?>
                                             <span style="color: #e53e3e; font-weight: bold; margin-left: 10px;">(TELE)</span>
                                         <?php else: ?>
                                             <span style="color: #38a169; font-weight: bold; margin-left: 10px;">(VAN HELY)</span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
-                                        <a href="betegkereso.php?szoba=<?php echo $szoba['sz_id']; ?>" style="color: #3182ce; text-decoration: none; font-weight: 600;">Betegek megtekintése</a>
+                                        <a href="betegkereso.php?szoba=<?php echo (int)$szoba['sz_id']; ?>" style="color: #3182ce; text-decoration: none; font-weight: 600;">Betegek megtekintése</a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -95,7 +98,8 @@
     </div>
 
     <script>
-        let timeLeft = 600; // 10 perc másodpercekben
+        // 10 perces inaktivitás után visszadob a bejelentkezésre
+        let timeLeft = 600;
         const timerElement = document.getElementById('timer');
 
         if (timerElement) {
@@ -103,7 +107,6 @@
                 let minutes = Math.floor(timeLeft / 60);
                 let seconds = timeLeft % 60;
 
-                // Szép formázás (pl. 09:05 a 9:5 helyett)
                 minutes = minutes < 10 ? '0' + minutes : minutes;
                 seconds = seconds < 10 ? '0' + seconds : seconds;
 
@@ -111,7 +114,7 @@
 
                 if (timeLeft <= 0) {
                     clearInterval(countdown);
-                    window.location.href = 'login.php?timeout=1'; // Automatikus dobás ha lejárt
+                    window.location.href = 'login.php?timeout=1';
                 }
                 timeLeft--;
             }, 1000);
