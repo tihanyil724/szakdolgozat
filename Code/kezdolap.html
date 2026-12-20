@@ -10,6 +10,7 @@
 
     <div class="dashboard-wrapper">
         
+        <!-- oldalsáv -->
         <aside class="sidebar">
             <div class="logo-section">
                 <h2>Markusovszky Kórház</h2>
@@ -20,6 +21,7 @@
                 <a href="parameterek.php" class="menu-item">Vitális Paraméterek</a>
                 <a href="szobak.php" class="menu-item">Szobák</a>
                 
+                <!-- admin menüpontok -->
                 <?php if (isset($_SESSION['jogosultsag']) && $_SESSION['jogosultsag'] === 'Admin'): ?>
                     <a href="ujfelhasznalo.php" class="menu-item">Felhasználó Felvétele</a>
                     <a href="ujgyogyszer.php" class="menu-item">Gyógyszer Felvétele</a>
@@ -29,6 +31,7 @@
 
         <main class="main-content">
             
+            <!-- fejléc a bejelentkezett felhasználóval -->
             <header class="top-header">
                 <div class="page-title">
                     <h1>Dashboard</h1>
@@ -42,25 +45,28 @@
                 </div>
             </header>
 
+            <!-- KPI kártyák -->
             <div class="cards-grid">
                 <div class="card">
                     <h3>Összes Páciens</h3>
-                    <div class="card-value"><?php echo $betegek_szama; ?></div>
+                    <div class="card-value"><?php echo (int)$betegek_szama; ?></div>
                 </div>
                 <div class="card">
                     <h3>Foglalt ágyak</h3>
-                    <div class="card-value"><?php echo $foglalt_agyak; ?></div>
+                    <div class="card-value"><?php echo (int)$foglalt_agyak; ?></div>
                 </div>
+                <!-- ha van aktiv riasztas, pirosra valt a kartya -->
                 <div class="card <?php echo $aktiv_riasztasok_szama > 0 ? 'card-critical' : 'card-safe'; ?>">
                     <h3>Kritikus Riasztások</h3>
-                    <div class="card-value"><?php echo $aktiv_riasztasok_szama; ?></div>
+                    <div class="card-value"><?php echo (int)$aktiv_riasztasok_szama; ?></div>
                 </div>
                 <div class="card">
                     <h3>Mai Mérések</h3>
-                    <div class="card-value"><?php echo $mai_meresek; ?></div>
+                    <div class="card-value"><?php echo (int)$mai_meresek; ?></div>
                 </div>
             </div>
 
+            <!-- riasztási lista -->
             <div class="table-section">
                 <h2>Aktuális Riasztások és Kiemelt Esetek</h2>
                 
@@ -80,7 +86,7 @@
                             <?php foreach ($kritikus_riasztasok as $riasztas): ?>
                                 <tr class="alert-row">
                                     <td><strong><?php echo htmlspecialchars($riasztas['nev']); ?></strong></td>
-                                    <td><?php echo $riasztas['szobaszam'] ? $riasztas['szobaszam'] . '. szoba' : '-'; ?></td>
+                                    <td><?php echo $riasztas['szobaszam'] ? htmlspecialchars((string)$riasztas['szobaszam']) . '. szoba' : '-'; ?></td>
                                     <td><?php echo date('Y.m.d H:i', strtotime($riasztas['idopont'])); ?></td>
                                     <td>
                                         <?php foreach ($riasztas['ok'] as $ok_szoveg): ?>
@@ -89,7 +95,7 @@
                                     </td>
                                     <td><?php echo htmlspecialchars($riasztas['merte'] ?? '-'); ?></td>
                                     <td>
-                                        <a href="adatlap.php?id=<?php echo $riasztas['bt_id']; ?>" class="alert-link">Adatlap</a>
+                                        <a href="adatlap.php?id=<?php echo (int)$riasztas['bt_id']; ?>" class="alert-link">Adatlap</a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -106,6 +112,7 @@
     </div>
     
     <script>
+        // 10 perc után kijelentkeztetési oldalra visz
         let timeLeft = 600;
         const timerElement = document.getElementById('timer');
         if (timerElement) {
