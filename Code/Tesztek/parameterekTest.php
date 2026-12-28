@@ -4,7 +4,7 @@ use PHPUnit\Framework\TestCase;
 
 final class ParameterekTest extends TestCase
 {
-    // mező-validálás a parameterek.php logikája szerint
+    // mező validálás a parameterek.php logikája szerint
     private function validalMeresAdatokat(array $input): array
     {
         $btId = (int)($input['beteg_id'] ?? 0);
