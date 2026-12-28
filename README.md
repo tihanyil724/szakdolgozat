@@ -1,0 +1,1 @@
+Kórházi betegnyilvántartó és szobakezelő rendszer
