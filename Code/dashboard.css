@@ -176,6 +176,8 @@ body {
     padding: 30px;
     border-radius: 12px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .table-section h2 {
@@ -528,5 +530,10 @@ body {
 
     .cards-grid {
         grid-template-columns: 1fr;
+    }
+
+    .alerts-table {
+        min-width: 650px;
+        font-size: 0.9rem;
     }
 }
